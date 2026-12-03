@@ -40,6 +40,7 @@ def test_motion_leaves_the_window():
 
 
 def test_bad_settings_and_bad_path():
+    assert MotionDetector(1000).fps == MotionDetector(0).fps == 30.0  # bogus container fps falls back
     for kw in ({"width": 4}, {"window_sec": 0}, {"percentile": 0}):
         try:
             MotionDetector(**kw)

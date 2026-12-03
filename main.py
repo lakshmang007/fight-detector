@@ -8,11 +8,12 @@ from model import THRESHOLD, MotionDetector
 
 
 def notify_fight_detected(prob):
-    # Swap this print for email/SMS/push when needed.
+    """Raise an alert for a likely fight. Swap this print for email/SMS/push when needed."""
     print(f"[ALERT {datetime.now():%Y-%m-%d %H:%M:%S}] Fight likely detected! probability={prob:.2f}")
 
 
 def main(camera_index=0, prob_threshold=THRESHOLD, cooldown_sec=10.0, window_name="Fight Detector"):
+    """Run the live webcam loop until q is pressed, the window is closed, or a frame can't be read."""
     cap = cv2.VideoCapture(camera_index)
     if not cap.isOpened():
         raise RuntimeError(f"Could not open webcam at index {camera_index}")

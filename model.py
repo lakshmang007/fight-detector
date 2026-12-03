@@ -13,10 +13,14 @@ THRESHOLD = 0.062  # chosen by 5-fold cross-validation on 240 Kaggle surveillanc
 
 
 class MotionDetector:
+    """Streaming fight scorer: feed frames one at a time with update()."""
+
     def __init__(self, fps=30.0, width=160, window_sec=0.5, percentile=99):
+        """fps: source frame rate (0 or implausible values fall back to 30). width: analysis width in pixels.
+        window_sec: sliding window length. percentile: which percentile of the per-pixel score to report."""
         if width < 16 or window_sec <= 0 or not 0 < percentile <= 100:
             raise ValueError("need width >= 16, window_sec > 0 and 0 < percentile <= 100")
-        self.fps = fps if fps and fps > 0 else 30.0  # webcams can report 0
+        self.fps = fps if fps and 0 < fps <= 120 else 30.0  # webcams can report 0; some containers report a timebase
         self.k = int(min(15, max(2, round(window_sec * self.fps))))  # flows per window; warm-up ends by frame 16
         self.width, self.percentile = width, percentile
         self.prev, self.flows = None, deque()
