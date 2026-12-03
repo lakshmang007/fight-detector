@@ -1,10 +1,10 @@
-"""Webcam fight detector: flags sustained heavy motion and prints an alert. Run `python main.py`, press q to quit."""
+"""Webcam fight detector: flags back-and-forth motion and prints an alert. Run `python main.py`, press q to quit."""
 import time
 from datetime import datetime
 
 import cv2
 
-from model import MotionDetector
+from model import THRESHOLD, MotionDetector
 
 
 def notify_fight_detected(prob):
@@ -12,11 +12,11 @@ def notify_fight_detected(prob):
     print(f"[ALERT {datetime.now():%Y-%m-%d %H:%M:%S}] Fight likely detected! probability={prob:.2f}")
 
 
-def main(camera_index=0, prob_threshold=0.6, cooldown_sec=10.0, window_name="Fight Detector"):
+def main(camera_index=0, prob_threshold=THRESHOLD, cooldown_sec=10.0, window_name="Fight Detector"):
     cap = cv2.VideoCapture(camera_index)
     if not cap.isOpened():
         raise RuntimeError(f"Could not open webcam at index {camera_index}")
-    detector, last_alert = MotionDetector(), None
+    detector, last_alert = MotionDetector(cap.get(cv2.CAP_PROP_FPS)), None
     try:
         while True:
             ok, frame = cap.read()
@@ -35,7 +35,8 @@ def main(camera_index=0, prob_threshold=0.6, cooldown_sec=10.0, window_name="Fig
                     last_alert = now
             cv2.putText(frame, text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, color, 2, cv2.LINE_AA)
             cv2.imshow(window_name, frame)
-            if cv2.waitKey(1) & 0xFF == ord("q"):
+            # Stop on q, or when the window was closed (imshow would otherwise reopen it).
+            if cv2.waitKey(1) & 0xFF == ord("q") or cv2.getWindowProperty(window_name, cv2.WND_PROP_VISIBLE) < 1:
                 break
     finally:
         cap.release()
